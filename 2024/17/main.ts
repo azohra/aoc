@@ -11,18 +11,18 @@ type ProgramState = {
 
 const parseInput = (input: string): [Program, Registers] => {
   const lines = input.trim().split("\n");
-  
+
   // Parse registers
   const registers: Registers = [
     BigInt(lines[0].split(": ")[1]),
     BigInt(lines[1].split(": ")[1]),
-    BigInt(lines[2].split(": ")[1])
+    BigInt(lines[2].split(": ")[1]),
   ];
-  
+
   // Parse program
   const programLine = lines[4].split(": ")[1].trim();
-  const program = programLine.split(",").map(s => parseInt(s.trim()));
-  
+  const program = programLine.split(",").map((s) => parseInt(s.trim()));
+
   return [program, registers];
 };
 
@@ -31,11 +31,14 @@ const getComboValue = (operand: number, registers: Registers): bigint => {
   return registers[operand - 4];
 };
 
-const executeProgram = (program: Program, initialRegisters: Registers): number[] => {
+const executeProgram = (
+  program: Program,
+  initialRegisters: Registers,
+): number[] => {
   const state: ProgramState = {
     registers: [...initialRegisters],
     ip: 0,
-    output: []
+    output: [],
   };
 
   while (state.ip < program.length - 1) {
@@ -43,32 +46,35 @@ const executeProgram = (program: Program, initialRegisters: Registers): number[]
     const operand = program[state.ip + 1];
 
     switch (opcode) {
-      case 0: 
-        state.registers[0] = state.registers[0] / (1n << getComboValue(operand, state.registers));
+      case 0:
+        state.registers[0] = state.registers[0] /
+          (1n << getComboValue(operand, state.registers));
         break;
-      case 1: 
+      case 1:
         state.registers[1] ^= BigInt(operand);
         break;
-      case 2: 
+      case 2:
         state.registers[1] = getComboValue(operand, state.registers) % 8n;
         break;
-      case 3: 
+      case 3:
         if (state.registers[0] !== 0n) {
           state.ip = operand;
           continue;
         }
         break;
-      case 4: 
+      case 4:
         state.registers[1] ^= state.registers[2];
         break;
-      case 5: 
+      case 5:
         state.output.push(Number(getComboValue(operand, state.registers) % 8n));
         break;
-      case 6: 
-        state.registers[1] = state.registers[0] / (1n << getComboValue(operand, state.registers));
+      case 6:
+        state.registers[1] = state.registers[0] /
+          (1n << getComboValue(operand, state.registers));
         break;
-      case 7: 
-        state.registers[2] = state.registers[0] / (1n << getComboValue(operand, state.registers));
+      case 7:
+        state.registers[2] = state.registers[0] /
+          (1n << getComboValue(operand, state.registers));
         break;
     }
 
@@ -80,7 +86,7 @@ const executeProgram = (program: Program, initialRegisters: Registers): number[]
 
 const findMinimumSolution = (program: Program): bigint => {
   let possibleNumsPrev = new Set<bigint>([0n]);
-  const bCRegs: [bigint, bigint] = [0n, 0n];  // B and C registers are initialized to 0
+  const bCRegs: [bigint, bigint] = [0n, 0n]; // B and C registers are initialized to 0
 
   for (let n = 0; n < program.length; n++) {
     const possibleNums = new Set<bigint>();
@@ -91,7 +97,9 @@ const findMinimumSolution = (program: Program): bigint => {
       for (let k = 0; k < 8; k++) {
         const testNum = baseNum + BigInt(k);
         const output = executeProgram(program, [testNum, ...bCRegs]);
-        if (output.slice(-n-1).join(',') === program.slice(-n-1).join(',')) {
+        if (
+          output.slice(-n - 1).join(",") === program.slice(-n - 1).join(",")
+        ) {
           possibleNums.add(testNum);
         }
       }
@@ -105,8 +113,10 @@ const findMinimumSolution = (program: Program): bigint => {
     possibleNumsPrev = possibleNums;
   }
 
-  return Array.from(possibleNumsPrev).reduce((min, num) => 
-    min === -1n || num < min ? num : min, -1n);
+  return Array.from(possibleNumsPrev).reduce(
+    (min, num) => min === -1n || num < min ? num : min,
+    -1n,
+  );
 };
 
 const pt1 = (input: string): string => {
@@ -117,7 +127,7 @@ const pt1 = (input: string): string => {
 const pt2 = (input: string): bigint => {
   const [program] = parseInput(input);
   const solution = findMinimumSolution(program);
-  
+
   if (solution !== -1n) {
     // Verify solution
     const verificationOutput = executeProgram(program, [solution, 0n, 0n]);
@@ -125,7 +135,7 @@ const pt2 = (input: string): bigint => {
     console.log("Got:", verificationOutput.join(","));
     console.log("Want:", program.join(","));
   }
-  
+
   return solution;
 };
 

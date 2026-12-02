@@ -1,0 +1,11 @@
+[tools]
+deno = "2"
+
+[tasks.check]
+description = "Format, lint and type-check every solution"
+run = ["deno fmt --check", "deno lint", "deno check ."]
+
+[tasks.day]
+description = "Run one day's solution, e.g. mise run day 2024/1"
+run = "deno task run"
+raw = true

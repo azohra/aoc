@@ -28,14 +28,18 @@ const processSecretNumbers = (inp: number[]): [number, number] => {
 
     p1.push(prev);
 
-    const changes = nums.slice(1).map((n, i) => [n - nums[i], n] as [number, number]);
+    const changes = nums.slice(1).map((n, i) =>
+      [n - nums[i], n] as [number, number]
+    );
 
     for (let i = 0; i < changes.length - 3; i++) {
-      const key = `${changes[i][0]},${changes[i+1][0]},${changes[i+2][0]},${changes[i+3][0]}`;
+      const key = `${changes[i][0]},${changes[i + 1][0]},${changes[i + 2][0]},${
+        changes[i + 3][0]
+      }`;
       if (!seen.has(key)) {
         seen.add(key);
         const currentValue = full.get(key) || 0;
-        full.set(key, currentValue + changes[i+3][1]);
+        full.set(key, currentValue + changes[i + 3][1]);
       }
     }
   }
