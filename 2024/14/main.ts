@@ -8,24 +8,28 @@ type Robot = {
 };
 
 const parseInput = (input: string): Robot[] => {
-  return input.trim().split('\n').map(line => {
-    const [pos, vel] = line.split(' ');
-    const [x, y] = pos.slice(2).split(',').map(Number);
-    const [vx, vy] = vel.slice(2).split(',').map(Number);
+  return input.trim().split("\n").map((line) => {
+    const [pos, vel] = line.split(" ");
+    const [x, y] = pos.slice(2).split(",").map(Number);
+    const [vx, vy] = vel.slice(2).split(",").map(Number);
     return { x, y, vx, vy };
   });
 };
 
 const simulate = (robots: Robot[], width: number, height: number): Robot[] => {
-  return robots.map(robot => ({
+  return robots.map((robot) => ({
     x: ((robot.x + robot.vx) + width * 1000000) % width,
     y: ((robot.y + robot.vy) + height * 1000000) % height,
     vx: robot.vx,
-    vy: robot.vy
+    vy: robot.vy,
   }));
 };
 
-const robotsInQuadrants = (robots: Robot[], width: number, height: number): [number, number, number, number] => {
+const robotsInQuadrants = (
+  robots: Robot[],
+  width: number,
+  height: number,
+): [number, number, number, number] => {
   const midX = Math.floor(width / 2);
   const midY = Math.floor(height / 2);
   const counts: [number, number, number, number] = [0, 0, 0, 0];
@@ -55,7 +59,12 @@ const calculateDensity = (robots: Robot[]): number => {
   return totalDistance / pairCount;
 };
 
-const simulateSteps = (robots: Robot[], width: number, height: number, steps: number): Robot[] => {
+const simulateSteps = (
+  robots: Robot[],
+  width: number,
+  height: number,
+  steps: number,
+): Robot[] => {
   let currentState = robots;
   for (let i = 0; i < steps; i++) {
     currentState = simulate(currentState, width, height);
@@ -63,7 +72,12 @@ const simulateSteps = (robots: Robot[], width: number, height: number, steps: nu
   return currentState;
 };
 
-const findMinDensityTime = (robots: Robot[], width: number, height: number, maxTime: number): number => {
+const findMinDensityTime = (
+  robots: Robot[],
+  width: number,
+  height: number,
+  maxTime: number,
+): number => {
   let minDensity = Infinity;
   let minDensityTime = 0;
   let currentState = robots;

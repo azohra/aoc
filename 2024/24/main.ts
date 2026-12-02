@@ -1,14 +1,16 @@
 const input = await Deno.readTextFile(new URL("./input.txt", import.meta.url));
 
-type Gate = [string, string, string, string]
+type Gate = [string, string, string, string];
 
 const parseInput = (input: string): [Map<string, number>, Gate[]] => {
   const [inputsStr, gatesStr] = input.split("\n\n");
-  const inputs = new Map(inputsStr.split("\n").map(line => {
-    const [name, val] = line.split(": ");
-    return [name, parseInt(val)];
-  }));
-  const gates: Gate[] = gatesStr.split("\n").map(line => {
+  const inputs = new Map(
+    inputsStr.split("\n").map((line) => {
+      const [name, val] = line.split(": ");
+      return [name, parseInt(val)];
+    }),
+  );
+  const gates: Gate[] = gatesStr.split("\n").map((line) => {
     const [, x1, op, x2, res] = line.match(/(\w+) ([XORAND]+) (\w+) -> (\w+)/)!;
     return [x1, op, x2, res];
   });
@@ -16,8 +18,13 @@ const parseInput = (input: string): [Map<string, number>, Gate[]] => {
 };
 
 const furthestMade = (gates: Gate[]): [number, Set<string>] => {
-  const ops = new Map(gates.map(([x1, op, x2, res]) => [`${[x1, x2].sort().join(",")}:${op}`, res]));
-  const getRes = (x1: string, x2: string, op: string) => ops.get(`${[x1, x2].sort().join(",")}:${op}`);
+  const ops = new Map(
+    gates.map((
+      [x1, op, x2, res],
+    ) => [`${[x1, x2].sort().join(",")}:${op}`, res]),
+  );
+  const getRes = (x1: string, x2: string, op: string) =>
+    ops.get(`${[x1, x2].sort().join(",")}:${op}`);
   const carries: Record<number, string> = {};
   const correct = new Set<string>();
   let prevIntermediates = new Set<string>();
@@ -37,7 +44,7 @@ const furthestMade = (gates: Gate[]): [number, Set<string>] => {
     if (digit !== `z${pos}`) return [i - 1, correct];
 
     correct.add(carries[i - 1]).add(predigit!);
-    prevIntermediates.forEach(wire => correct.add(wire));
+    prevIntermediates.forEach((wire) => correct.add(wire));
 
     const precarry2 = getRes(carries[i - 1], predigit!, "AND");
     carries[i] = getRes(precarry1!, precarry2!, "OR")!;
@@ -57,9 +64,17 @@ const findSwaps = (gates: Gate[]): Set<[string, string]> => {
         const [x1_i, op_i, x2_i, res_i] = gates[i];
         const [x1_j, op_j, x2_j, res_j] = gates[j];
 
-        if (res_i === "z00" || res_j === "z00" || baseUsed.has(res_i) || baseUsed.has(res_j)) continue;
+        if (
+          res_i === "z00" || res_j === "z00" || baseUsed.has(res_i) ||
+          baseUsed.has(res_j)
+        ) continue;
 
-        [gates[i], gates[j]] = [[x1_i, op_i, x2_i, res_j], [x1_j, op_j, x2_j, res_i]];
+        [gates[i], gates[j]] = [[x1_i, op_i, x2_i, res_j], [
+          x1_j,
+          op_j,
+          x2_j,
+          res_i,
+        ]];
 
         const [attempt, attemptUsed] = furthestMade(gates);
         if (attempt > base) {
@@ -68,7 +83,12 @@ const findSwaps = (gates: Gate[]): Set<[string, string]> => {
           break;
         }
 
-        [gates[i], gates[j]] = [[x1_i, op_i, x2_i, res_i], [x1_j, op_j, x2_j, res_j]];
+        [gates[i], gates[j]] = [[x1_i, op_i, x2_i, res_i], [
+          x1_j,
+          op_j,
+          x2_j,
+          res_j,
+        ]];
       }
       if (swaps.size === 4) break;
     }

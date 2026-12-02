@@ -1,5 +1,5 @@
 {
   "tasks": {
-    "run": "deno run --allow-run --allow-read main.ts"
+    "run": "deno run --allow-run=deno --allow-read main.ts"
   }
 }

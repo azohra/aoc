@@ -4,10 +4,10 @@ type Graph = Map<string, Set<string>>;
 
 const parseInput = (input: string): Graph => {
   const graph: Graph = new Map();
-  const connections = input.trim().split('\n');
+  const connections = input.trim().split("\n");
 
   for (const connection of connections) {
-    const [a, b] = connection.split('-');
+    const [a, b] = connection.split("-");
     if (!graph.has(a)) graph.set(a, new Set());
     if (!graph.has(b)) graph.set(b, new Set());
     graph.get(a)!.add(b);
@@ -25,7 +25,9 @@ const findTriples = (graph: Graph): Set<string>[] => {
     for (let j = i + 1; j < nodes.length; j++) {
       for (let k = j + 1; k < nodes.length; k++) {
         const a = nodes[i], b = nodes[j], c = nodes[k];
-        if (graph.get(a)!.has(b) && graph.get(b)!.has(c) && graph.get(c)!.has(a)) {
+        if (
+          graph.get(a)!.has(b) && graph.get(b)!.has(c) && graph.get(c)!.has(a)
+        ) {
           triples.push(new Set([a, b, c]));
         }
       }
@@ -37,14 +39,16 @@ const findTriples = (graph: Graph): Set<string>[] => {
 
 const findLargestClique = (graph: Graph): Set<string> => {
   let maxClique: Set<string> = new Set();
-  const nodes = Array.from(graph.keys()).sort((a, b) => graph.get(b)!.size - graph.get(a)!.size);
+  const nodes = Array.from(graph.keys()).sort((a, b) =>
+    graph.get(b)!.size - graph.get(a)!.size
+  );
 
   const intersection = (setA: Set<string>, setB: Set<string>): Set<string> =>
-    new Set([...setA].filter(x => setB.has(x)));
+    new Set([...setA].filter((x) => setB.has(x)));
 
   const findPivot = (P: Set<string>): string => {
     let maxDegree = -1;
-    let pivot = '';
+    let pivot = "";
     for (const v of P) {
       const degree = intersection(graph.get(v)!, P).size;
       if (degree > maxDegree) {
@@ -65,7 +69,7 @@ const findLargestClique = (graph: Graph): Set<string> => {
 
     const pivot = findPivot(P);
     const pivotNeighbors = pivot ? graph.get(pivot)! : new Set<string>();
-    const vertices = new Set([...P].filter(v => !pivotNeighbors.has(v)));
+    const vertices = new Set([...P].filter((v) => !pivotNeighbors.has(v)));
     if (vertices.size === 0 && P.size > 0) {
       vertices.add(pivot);
     }
@@ -75,7 +79,7 @@ const findLargestClique = (graph: Graph): Set<string> => {
       bronKerbosch(
         new Set([...R, v]),
         intersection(P, neighbors),
-        intersection(X, neighbors)
+        intersection(X, neighbors),
       );
       P.delete(v);
       X.add(v);
@@ -89,15 +93,15 @@ const findLargestClique = (graph: Graph): Set<string> => {
 const pt1 = (input: string): number => {
   const graph = parseInput(input);
   const triples = findTriples(graph);
-  return triples.filter(triple => 
-    Array.from(triple).some(node => node.startsWith('t'))
+  return triples.filter((triple) =>
+    Array.from(triple).some((node) => node.startsWith("t"))
   ).length;
 };
 
 const pt2 = (input: string): string => {
   const graph = parseInput(input);
   const largestClique = findLargestClique(graph);
-  return Array.from(largestClique).sort().join(',');
+  return Array.from(largestClique).sort().join(",");
 };
 
 if (import.meta.main) {
