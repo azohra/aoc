@@ -1,8 +1,13 @@
 [tools]
 deno = "2"
 
+[tasks."check:tasks"]
+description = "Validate mise task definitions"
+run = "mise tasks validate"
+
 [tasks.check]
-description = "Format, lint and type-check every solution"
+description = "Format, lint, type-check and validate mise tasks"
+depends = ["check:tasks"]
 run = ["deno fmt --check", "deno lint", "deno check ."]
 
 [tasks.day]
